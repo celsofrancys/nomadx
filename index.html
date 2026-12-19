@@ -320,7 +320,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  try{
   var mBlob=new Blob([JSON.stringify({name:'NomadX',short_name:'NomadX',start_url:'.',display:'fullscreen',background_color:'#111418',theme_color:'#111418'})],{type:'application/manifest+json'});
   var mLink=document.createElement('link');mLink.rel='manifest';mLink.href=URL.createObjectURL(mBlob);document.head.appendChild(mLink);
-  var swCode="const C='nomadx-v2';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./'])).then(()=>self.skipWaiting()))});self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp)).catch(()=>{});return res}).catch(()=>r)))});";
+  var swCode="const C='nomadx-v3';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./'])).then(()=>self.skipWaiting()))});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp)).catch(()=>{});}return res;}).catch(()=>caches.match(e.request)))});";
   navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode],{type:'application/javascript'}))).catch(function(){});
  }catch(e){}
 }
@@ -567,7 +567,7 @@ function mkCar(col,len,isHero){
  var roofArch=new THREE.Mesh(new THREE.BoxGeometry(len*.42,.08,.60),mPaint);roofArch.position.set(-len*.03,.79,0);roofArch.castShadow=true;G.add(roofArch);
  var rGlass=new THREE.Mesh(new THREE.BoxGeometry(.34,.04,.58),mGlass);rGlass.position.set(-len*.30,.67,0);rGlass.rotation.z=.46;G.add(rGlass);
  var fGlass=new THREE.Mesh(new THREE.BoxGeometry(.30,.04,.58),mGlass);fGlass.position.set(len*.24,.67,0);fGlass.rotation.z=-.52;G.add(fGlass);
- var sGlass=new THREE.Mesh(new THREE.BoxGeometry(len*.46,.16,.70),mGlass);sGlass.position.set(-len*.04,.65,0);G.add(sGlass);
+ var sGlass=new THREE.Mesh(new THREE.BoxGeometry(len*.46,.16,.70),mGlass);sGlass.position.set(-len*.04,.65,0);sGlass.add(sGlass);
  var ledBar=new THREE.Mesh(new THREE.BoxGeometry(.03,.035,.72),mTail);ledBar.position.set(-len*.518,.48,0);G.add(ledBar);
  var tlL=new THREE.Mesh(new THREE.BoxGeometry(.04,.075,.20),mTail);tlL.position.set(-len*.515,.46,-.26);G.add(tlL);
  var tlR=new THREE.Mesh(new THREE.BoxGeometry(.04,.075,.20),mTail);tlR.position.set(-len*.515,.46,.26);G.add(tlR);
@@ -616,15 +616,20 @@ function step(c,dt){c.p+=c.spd*dt/S;
  c.m.position.set(ax+(bx-ax)*c.p+c.off[0],0,az+(bz-az)*c.p+c.off[1]);
  var ta=Math.atan2(-dz,dx),d=ta-c.ang;d=Math.atan2(Math.sin(d),Math.cos(d));c.ang+=d*Math.min(1,dt*7);c.m.rotation.y=c.ang}
 
+/* Ponto azul da localização atual */
 var PIN=[4,2],pin=new THREE.Group();
-var pm=new THREE.Mesh(new THREE.SphereGeometry(.38,20,16),new THREE.MeshStandardMaterial({color:0x3e6ae1,roughness:.5}));pm.position.y=1.9;pm.castShadow=true;
+var pinAcc=new THREE.Mesh(new THREE.RingGeometry(1.55,1.72,40),new THREE.MeshBasicMaterial({color:0x60a5fa,transparent:true,opacity:.26,side:THREE.DoubleSide}));
+pinAcc.rotation.x=-Math.PI/2;pinAcc.position.y=.026;
+var pinHalo=new THREE.Mesh(new THREE.SphereGeometry(.56,20,16),new THREE.MeshBasicMaterial({color:0x60a5fa,transparent:true,opacity:.22}));
+pinHalo.position.y=1.9;
+var pm=new THREE.Mesh(new THREE.SphereGeometry(.38,20,16),new THREE.MeshStandardMaterial({color:0x3e6ae1,emissive:0x1d4ed8,emissiveIntensity:.55,roughness:.35}));pm.position.y=1.9;pm.castShadow=true;
 var ps=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.5,8),new THREE.MeshStandardMaterial({color:0x3e6ae1}));ps.position.y=.95;
 var pr=new THREE.Mesh(new THREE.RingGeometry(.7,.95,32),new THREE.MeshBasicMaterial({color:0x3e6ae1,transparent:true,opacity:.55}));pr.rotation.x=-Math.PI/2;pr.position.y=.03;
-pin.add(pm,ps,pr);pin.position.set(nx(PIN[0])+1.1,0,nx(PIN[1])+1.1);sc.add(pin);
+pin.add(pinAcc,pinHalo,pm,ps,pr);pin.position.set(nx(PIN[0])+1.1,0,nx(PIN[1])+1.1);sc.add(pin);
 
-var th=.6,ph=.8,rad=30,tgt=new THREE.Vector3(0,0,0),want=new THREE.Vector3(0,0,0),ptr={};
+var th=.6,ph=.8,rad=17,tgt=new THREE.Vector3(pin.position.x,0,pin.position.z),want=new THREE.Vector3(pin.position.x,0,pin.position.z),ptr={};
 var chasePos=new THREE.Vector3(),chaseLook=new THREE.Vector3();
-function size(){var w=document.body.clientWidth,h=document.body.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.clearViewOffset();cam.updateProjectionMatrix();rad=Math.max(rad,w<h?26:20)}
+function size(){var w=document.body.clientWidth,h=document.body.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.clearViewOffset();cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);ptr[e.pointerId]=[e.clientX,e.clientY]});
 cv.addEventListener('pointerup',function(e){delete ptr[e.pointerId]});cv.addEventListener('pointercancel',function(e){delete ptr[e.pointerId]});
@@ -726,6 +731,7 @@ function bindSwipe(){
   if(!dragging||locked)return;dragging=false;wrap.classList.remove('dragging');
   if(curX>=maxX*0.82){
    locked=true;wrap.classList.add('confirmed');move(maxX);
+   if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
    thumb.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>';
    setTimeout(confirmRide,210);
   }else{
@@ -806,7 +812,7 @@ function ui(){
  }
 }
 function path(a,b){var p=[],i=a[0],j=a[1];while(i!==b[0]){i+=Math.sign(b[0]-i);p.push([i,j])}while(j!==b[1]){j+=Math.sign(b[1]-j);p.push([i,j])}return p}
-function clear(){stopMatchTimer();dest='';sch=null;setRoute(false);if(drv){sc.remove(drv.m);cars.splice(cars.indexOf(drv),1);drv=null}want.set(0,0,0);state='home';ui()}
+function clear(){stopMatchTimer();dest='';sch=null;setRoute(false);if(drv){sc.remove(drv.m);cars.splice(cars.indexOf(drv),1);drv=null}want.copy(pin.position);state='home';ui()}
 function start(){var o=OPTS[sel],pp=path([0,6],PIN),idx=0;eta0=pp.length;
  drv=mk(0xf8fafc,o.l,[0,6],function(c){return pp[idx++]},3.6,true);
  drv.rem=function(){return pp.length-idx+1-drv.p};
@@ -816,7 +822,7 @@ sheet.addEventListener('click',function(e){var b=e.target.closest('button');if(!
  else if(a==='cash'){go('wallet')}
  else if(a==='msg'){sendDrvMsg()}
  else if(a==='cancel-match'){rec('Cancelada');clear();go('home')}
- else if(a==='out'){rec('Concluída');state='go';ui();if(drv){var q=drv;drv=null;q.next=function(c){return wander(c)};q.done=false;q.spd=2.8}want.set(0,0,0)}
+ else if(a==='out'){rec('Concluída');state='go';ui();if(drv){var q=drv;drv=null;q.next=function(c){return wander(c)};q.done=false;q.spd=2.8}want.copy(pin.position)}
  else if(a==='reset'){clear();go('home')}});
 
 var nav=document.getElementById('nav');
@@ -975,11 +981,15 @@ function loop(now){var dt=Math.min(.05,(now-last)/1000);last=now;
   cam.clearViewOffset();
   if(state==='here'){want.copy(pin.position);cd-=dt;var e1=document.getElementById('cd');if(e1)e1.textContent=mmss(Math.max(0,cd));var br=document.getElementById('bar');if(br)br.style.transform='scaleX('+Math.max(0,cd/120)+')';if(cd<=0){rec('Tempo esgotado');state='late';ui()}}
   tgt.lerp(want,Math.min(1,dt*2.5));
-  var rr=state==='here'?Math.min(rad,22):rad;
+  var rr=state==='here'?Math.min(rad,17):rad;
   chasePos.set(tgt.x+rr*Math.sin(ph)*Math.sin(th),tgt.y+rr*Math.cos(ph),tgt.z+rr*Math.sin(ph)*Math.cos(th));
   cam.position.lerp(chasePos,Math.min(1,dt*3.5));cam.lookAt(tgt);
  }
- pm.position.y=1.9+Math.sin(now/300)*.12;var s=1+((now/900)%1)*.8;pr.scale.set(s,s,1);pr.material.opacity=.5*(1-((now/900)%1));
+ var pulse=(now/900)%1;
+ pm.position.y=1.9+Math.sin(now/300)*.12;
+ pinHalo.position.y=pm.position.y;
+ pinHalo.scale.setScalar(1+Math.sin(now/350)*.14);
+ var s=1+pulse*.95;pr.scale.set(s,s,1);pr.material.opacity=.65*(1-pulse);
  if(document.body.dataset.v==='ride'||document.body.dataset.v==='home')R.render(sc,cam);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 })();
