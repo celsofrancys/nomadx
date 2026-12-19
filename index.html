@@ -300,7 +300,7 @@ button.av{border:0;color:var(--ink);font:inherit;font-weight:650;font-size:28px;
  </span>
  <span class="xmas-pill" id="xmasPill">OFF</span>
 </button>
-<p id="cfgMapNote">O mapa é sempre escuro.</p><button class="btn alt" id="btnInstall" hidden>Instalar app (PWA)</button></main>
+<button class="btn alt" id="btnInstall" hidden>Instalar app (PWA)</button></main>
 <main class="pg" id="p-help"><button class="back" data-go="profile">‹ Perfil</button><h2>Ajuda e suporte</h2><p>Escreva sua mensagem. Vamos abrir seu app de e-mail com tudo pronto para enviar.</p><input class="in" id="ms" placeholder="Assunto" maxlength="100"><textarea class="in" id="mb" placeholder="Descreva o problema ou a dúvida"></textarea><p class="err" id="merr"></p><button class="btn" data-a2="ml">Enviar e-mail ao suporte</button></main>
 <nav id="nav" aria-label="Principal"><button data-go="home"><svg class="ic"><use href="#i-home"/></svg><span class="nl">Início</span></button><button data-go="delivery"><svg class="ic"><use href="#i-bag"/></svg><span class="nl">Delivery</span></button><button data-go="profile"><svg class="ic"><use href="#i-user"/></svg><span class="nl">Perfil</span></button></nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -335,7 +335,7 @@ var I18N={
   dev:'Desenvolvedor do app · LinkedIn',cfgBack:'‹ Perfil',cfgTitle:'Configurações',cfgThemeTitle:'Aparência',
   thLight:'Claro',thDark:'Escuro',thAuto:'Automático',cfgLangTitle:'Idioma',xmasTitle:'Evento de Natal',
   xmasSub:'Toque para ativar ou pausar a neve caindo no mapa 3D',xmasOn:'NEVE ON',xmasOff:'OFF',
-  cfgMapNote:'O mapa é sempre escuro.',install:'Instalar app (PWA)',defaultName:'Seu nome',chooseRide:'Escolha uma viagem',
+  install:'Instalar app (PWA)',defaultName:'Seu nome',chooseRide:'Escolha uma viagem',
   goTo:'Ir para ',schedFor:'Agendada para ',pickupNow:'Embarque na Rua Argila · agora',
   slideConfirm:'Deslize p/ confirmar ',slideSched:'Deslize p/ agendar ',searchingTitle:'Procurando motorista',
   searchingSub:'Buscando {opt} próximo',cancelRide:'Cancelar',kmOnly:'{d} km',distKm:'{d} km',distM:'{m} m',
@@ -354,7 +354,7 @@ var I18N={
   dev:'App developer · LinkedIn',cfgBack:'‹ Profile',cfgTitle:'Settings',cfgThemeTitle:'Appearance',
   thLight:'Light',thDark:'Dark',thAuto:'Automatic',cfgLangTitle:'Language',xmasTitle:'Christmas Event',
   xmasSub:'Tap to toggle falling snow on the 3D map',xmasOn:'SNOW ON',xmasOff:'OFF',
-  cfgMapNote:'The map is always dark.',install:'Install app (PWA)',defaultName:'Your name',chooseRide:'Choose a ride',
+  install:'Install app (PWA)',defaultName:'Your name',chooseRide:'Choose a ride',
   goTo:'Go to ',schedFor:'Scheduled for ',pickupNow:'Pickup at Rua Argila · now',
   slideConfirm:'Slide to confirm ',slideSched:'Slide to schedule ',searchingTitle:'Finding driver',
   searchingSub:'Matching {opt} nearby',cancelRide:'Cancel',kmOnly:'{d} km',distKm:'{d} km',distM:'{m} m',
@@ -373,7 +373,7 @@ var I18N={
   dev:'Desarrollador de la app · LinkedIn',cfgBack:'‹ Perfil',cfgTitle:'Configuración',cfgThemeTitle:'Apariencia',
   thLight:'Claro',thDark:'Oscuro',thAuto:'Automático',cfgLangTitle:'Idioma',xmasTitle:'Evento de Navidad',
   xmasSub:'Toca para activar o pausar la nieve en el mapa 3D',xmasOn:'NIEVE ON',xmasOff:'OFF',
-  cfgMapNote:'El mapa siempre es oscuro.',install:'Instalar app (PWA)',defaultName:'Tu nombre',chooseRide:'Elige un viaje',
+  install:'Instalar app (PWA)',defaultName:'Tu nombre',chooseRide:'Elige un viaje',
   goTo:'Ir a ',schedFor:'Programado para ',pickupNow:'Recogida en Rua Argila · ahora',
   slideConfirm:'Desliza para confirmar ',slideSched:'Desliza para programar ',searchingTitle:'Buscando conductor',
   searchingSub:'Buscando {opt} cerca',cancelRide:'Cancelar',kmOnly:'{d} km',distKm:'{d} km',distM:'{m} m',
@@ -904,12 +904,54 @@ $('hl').addEventListener('click',function(e){var b=e.target.closest('[data-trip]
 function drawW(){$('wl').innerHTML=cards.map(function(c,i){return '<div class="it"><i>💳</i><div><b>'+esc(c.b)+' •••• '+esc(c.l)+'</b><small>'+esc(c.n)+' · '+esc(c.v)+'</small></div><button class="x" data-a2="dc" data-i="'+i+'">✕</button></div>'}).concat(pix.map(function(q,i){return '<div class="it"><i>💵</i><div><b>Pix · '+esc(q.t)+'</b><small>'+esc(q.k)+'</small></div><button class="x" data-a2="dp" data-i="'+i+'">✕</button></div>'})).join('')||'<p class="empty">—</p>'}
 var VO=[{n:'Moto',e:'🏍️',d:'10 kg',p:'R$ 9,90',m:15},{n:'Carro',e:'🚗',d:'50 kg',p:'R$ 19,90',m:20},{n:'Utilitário',e:'🚐',d:'500 kg',p:'R$ 49,90',m:30}],vi=0,dk='Documentos';
 function drawV(){$('vl').innerHTML=VO.map(function(x,i){return '<button class="vo'+(i===vi?' on':'')+'" data-a2="vs" data-i="'+i+'"><i>'+x.e+'</i><div><b>'+x.n+'</b><small>'+x.d+'</small></div><em>'+x.p+'<small>~'+x.m+' min</small></em></button>'}).join('')}
-function reqDel(){var b=gv('dd').trim(),er=$('derr');if(!b){er.className='err';er.textContent='!';return}var o=VO[vi];hist.unshift({id:'h_'+Date.now(),d:new Date().toLocaleString(tr().htmlLang,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),c:o.n+' · '+dk,p:o.p,s:'Solicitada',t:b,driver:'NomadX',ratingScore:'4,90',initial:'',bg:'',car:o.n,plate:'DLV 1020',rating:0,tags:[],tip:0,reports:[]});sv('nx_h',hist);drawH();er.className='err ok';er.textContent='OK';$('dd').value=''}
+function reqDel(){
+ var inp=$('dd'),pInp=$('dp'),er=$('derr');
+ var b=inp?inp.value.trim():'';
+ if(!b){
+  er.className='err';
+  er.textContent='Digite o endereço de entrega.';
+  if(inp)inp.focus();
+  return;
+ }
+ var o=VO[vi];
+ hist.unshift({
+  id:'h_'+Date.now(),
+  d:new Date().toLocaleString(tr().htmlLang,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),
+  c:o.n+' · '+dk,
+  p:o.p,
+  s:'Solicitada',
+  t:b,
+  driver:'NomadX',
+  ratingScore:'4,90',
+  initial:'',
+  bg:'',
+  car:o.n,
+  plate:'DLV 1020',
+  rating:0,
+  tags:[],
+  tip:0,
+  reports:[]
+ });
+ sv('nx_h',hist);
+ drawH();
+ er.className='err ok';
+ er.textContent='Entrega solicitada ('+o.n+') para: '+b+'. Veja em Perfil → Atividade.';
+ inp.value='';
+}
+$('dd').addEventListener('input',function(){
+ var er=$('derr');
+ if(er&&er.textContent){er.textContent='';er.className='err'}
+});
 document.addEventListener('click',function(e){var t=e.target.closest('.tp');if(!t)return;dk=t.dataset.t2;[].forEach.call(document.querySelectorAll('.tp'),function(x){x.classList.toggle('on',x===t)})});
 function fn(){return((pf.f||'')+' '+(pf.l||'')).trim()}
 function drawP(){var im=pf.a?'url('+pf.a+')':'',ini=pf.a?'':(fn()||'N')[0].toUpperCase();['pav','pav0'].forEach(function(k){$(k).style.backgroundImage=im});['pi','pi0'].forEach(function(k){$(k).textContent=ini});$('nmt').textContent=fn()||tr().defaultName;drawC()}
 function fillA(){$('pfn').value=pf.f||'';$('pln').value=pf.l||'';$('pem').value=pf.e||'';$('ptl').value=pf.t||''}
-function drawC(){$('cn2').innerHTML=[['g','Google','G'],['fb','Facebook','f']].map(function(x){var on=pf[x[0]];return '<div class="it"><i style="font-weight:650">'+x[2]+'</i><div><b>'+x[1]+'</b></div><button class="sm'+(on?' off':'')+'" data-a2="cc" data-k="'+x[0]+'">'+(on?'OFF':'ON')+'</button></div>'}).join('')}
+function drawC(){
+ $('cn2').innerHTML=[['g','Google','G'],['fb','Facebook','f']].map(function(x){
+  var on=pf[x[0]];
+  return '<div class="it"><i style="font-weight:650">'+x[2]+'</i><div><b>'+x[1]+'</b></div><button class="sm'+(on?' off':'')+'" data-a2="cc" data-k="'+x[0]+'">'+(on?'Conectado':'Conectar')+'</button></div>';
+ }).join('');
+}
 function saveAcc(){pf.f=gv('pfn').trim()||pf.f;pf.l=gv('pln').trim();pf.e=gv('pem').trim();pf.t=gv('ptl').trim();sv('nx_pf',pf);drawP();$('aerr').className='err ok';$('aerr').textContent='OK'}
 function setTheme(v){var r=document.documentElement;if(v==='auto')r.removeAttribute('data-theme');else r.dataset.theme=v;sv('nx_t',v);[].forEach.call(document.querySelectorAll('[data-a2="th"]'),function(x){x.classList.toggle('on',x.dataset.v===v)})}
 function applyI18n(){
@@ -928,7 +970,7 @@ function applyI18n(){
  $('cfgThemeTitle').textContent=t.cfgThemeTitle;$('thLight').textContent=t.thLight;$('thDark').textContent=t.thDark;$('thAuto').textContent=t.thAuto;
  $('cfgLangTitle').textContent=t.cfgLangTitle;
  $('xmasTitle').textContent=t.xmasTitle;$('xmasSub').textContent=t.xmasSub;
- $('cfgMapNote').textContent=t.cfgMapNote;$('btnInstall').textContent=t.install;
+ $('btnInstall').textContent=t.install;
  if(!fn())$('nmt').textContent=t.defaultName;
  [].forEach.call(document.querySelectorAll('[data-a2="lg"]'),function(x){x.classList.toggle('on',x.dataset.v===lang)});
  applySnow();
